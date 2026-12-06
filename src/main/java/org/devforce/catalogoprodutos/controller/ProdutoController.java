@@ -12,6 +12,10 @@ import org.devforce.catalogoprodutos.dto.ProdutoRequest;
 import org.devforce.catalogoprodutos.dto.ProdutoResponse;
 import org.devforce.catalogoprodutos.exception.ErroResponse;
 import org.devforce.catalogoprodutos.service.ProdutoService;
+import org.springdoc.core.annotations.ParameterObject;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
@@ -65,4 +69,23 @@ public class ProdutoController {
         return service.buscarPorId(id);
     }
 
+    @Operation(
+            summary = "Lista produtos",
+            description = "Lista os produtos com paginação e ordenação. "
+                + "Filtra por categoria (sem diferenciar maiúsculas de minúsculas). "
+                + "Ordenação permitida por 'nome' ou 'preço', no formato sort=campo, direção "
+                + "(ex.: sort=preço, desc). Padrão: página 0, 10 itens, ordenado por nome."
+    )
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Página de produtos (pode estar vazia)"),
+            @ApiResponse(responseCode = "400", description = "Ordenação ou parâmetro inválido",
+            content = @Content(schema = @Schema(implementation = ErroResponse.class)))
+    })
+    @GetMapping
+    public Page<ProdutoResponse> listar(
+            @Parameter(description = "Filtra pela categoria", example = "Notebooks")
+            @RequestParam(required = false) String categoria,
+            @ParameterObject @PageableDefault(size = 10, sort = "nome") Pageable pageable) {
+        return service.listar(categoria, pageable);
+    }
 }

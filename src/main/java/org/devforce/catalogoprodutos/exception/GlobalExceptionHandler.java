@@ -72,4 +72,10 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
                 .body(montarErro(HttpStatus.BAD_REQUEST,
                         "O parâmetro "+ ex.getName() + " possui um valor inválido", List.of()));
     }
+
+    @ExceptionHandler(OrdenacaoInvalidaException.class)
+    public ResponseEntity<ErroResponse> handleOrdenacaoInvalida(OrdenacaoInvalidaException ex) {
+        return ResponseEntity.badRequest()
+                .body(montarErro(HttpStatus.BAD_REQUEST, ex.getMessage(), List.of()));
+    }
 }
