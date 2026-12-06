@@ -1,12 +1,13 @@
 package org.devforce.catalogoprodutos.service;
 
-import jakarta.transaction.Transactional;
 import org.devforce.catalogoprodutos.dto.ProdutoRequest;
 import org.devforce.catalogoprodutos.dto.ProdutoResponse;
 import org.devforce.catalogoprodutos.entity.Produto;
+import org.devforce.catalogoprodutos.exception.ProdutoNaoEncontradoException;
 import org.devforce.catalogoprodutos.mapper.ProdutoMapper;
 import org.devforce.catalogoprodutos.repository.ProdutoRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class ProdutoService {
@@ -24,5 +25,12 @@ public class ProdutoService {
         Produto produto = mapper.toEntity(request);
         Produto salvo = repository.save(produto);
         return mapper.toResponse(salvo);
+    }
+
+    @Transactional(readOnly = true)
+    public ProdutoResponse buscarPorId(Long id) {
+        Produto produto = repository.findById(id)
+                .orElseThrow(() -> new ProdutoNaoEncontradoException(id));
+        return mapper.toResponse(produto);
     }
 }

@@ -11,6 +11,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
 import java.time.Instant;
@@ -55,5 +56,20 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     private ErroResponse montarErro(HttpStatus status, String mensagem,
                                     List<ErroResponse.CampoInvalido> campos) {
         return new ErroResponse(Instant.now(), status.value(), status.getReasonPhrase(), mensagem, campos);
+    }
+
+    //404: id inexistente
+    @ExceptionHandler(ProdutoNaoEncontradoException.class)
+    public ResponseEntity<ErroResponse> handleProdutoNaoEncontrado(ProdutoNaoEncontradoException ex) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(montarErro(HttpStatus.NOT_FOUND, ex.getMessage(), List.of()));
+    }
+
+    //400: parâmetro com tipo errado
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<ErroResponse> handleTipoInvalido(MethodArgumentTypeMismatchException ex) {
+        return ResponseEntity.badRequest()
+                .body(montarErro(HttpStatus.BAD_REQUEST,
+                        "O parâmetro "+ ex.getName() + " possui um valor inválido", List.of()));
     }
 }
