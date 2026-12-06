@@ -34,9 +34,12 @@ public class ProdutoService {
 
     @Transactional(readOnly = true)
     public ProdutoResponse buscarPorId(Long id) {
-        Produto produto = repository.findById(id)
+        return mapper.toResponse(buscarEntidade(id));
+    }
+
+    private Produto buscarEntidade(Long id) {
+        return repository.findById(id)
                 .orElseThrow(() -> new ProdutoNaoEncontradoException(id));
-        return mapper.toResponse(produto);
     }
 
     private static final Set<String> CAMPOS_ORDENAVEIS = Set.of("nome", "preco");
