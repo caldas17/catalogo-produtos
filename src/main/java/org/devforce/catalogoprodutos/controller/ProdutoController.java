@@ -88,4 +88,21 @@ public class ProdutoController {
             @ParameterObject @PageableDefault(size = 10, sort = "nome") Pageable pageable) {
         return service.listar(categoria, pageable);
     }
+
+    @Operation(summary = "Atualiza um produto",
+        description = "Substitui nome, categoria e preço do produto informado.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Produto atualizado"),
+            @ApiResponse(responseCode = "400", description = "Dados inválidos ou id com formato inválido",
+                    content = @Content(schema = @Schema(implementation = ErroResponse.class)))  ,
+            @ApiResponse(responseCode = "404", description = "Produto não encontrado",
+                    content = @Content(schema = @Schema(implementation = ErroResponse.class)))
+    })
+    @PutMapping("/{id}")
+    public ProdutoResponse atualizar(
+            @Parameter(description = "Identificador do produto", example = "1")
+            @PathVariable Long id,
+            @Valid @RequestBody ProdutoRequest request) {
+        return service.atualizar(id, request);
+    }
 }

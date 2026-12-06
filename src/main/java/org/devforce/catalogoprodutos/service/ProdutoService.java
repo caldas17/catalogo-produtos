@@ -11,6 +11,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.PathVariable;
 
 import java.util.Set;
 
@@ -34,9 +35,12 @@ public class ProdutoService {
 
     @Transactional(readOnly = true)
     public ProdutoResponse buscarPorId(Long id) {
-        Produto produto = repository.findById(id)
+        return mapper.toResponse(buscarEntidade(id));
+    }
+
+    private Produto buscarEntidade(Long id) {
+        return repository.findById(id)
                 .orElseThrow(() -> new ProdutoNaoEncontradoException(id));
-        return mapper.toResponse(produto);
     }
 
     private static final Set<String> CAMPOS_ORDENAVEIS = Set.of("nome", "preco");
@@ -58,6 +62,14 @@ public class ProdutoService {
                 throw new OrdenacaoInvalidaException(ordem.getProperty());
             }
         });
+    }
+
+    @Transactional
+    public ProdutoResponse atualizar(Long id, ProdutoRequest request) {
+        Produto produto = buscarEntidade(id);
+        mapper.atualizarEntidade(request, produto);
+        Produto salvo = repository.save(produto);
+        return mapper.toResponse(salvo);
     }
 
 }
