@@ -1,12 +1,18 @@
 package org.devforce.catalogoprodutos.service;
 
-import jakarta.transaction.Transactional;
 import org.devforce.catalogoprodutos.dto.ProdutoRequest;
 import org.devforce.catalogoprodutos.dto.ProdutoResponse;
 import org.devforce.catalogoprodutos.entity.Produto;
+import org.devforce.catalogoprodutos.exception.OrdenacaoInvalidaException;
+import org.devforce.catalogoprodutos.exception.ProdutoNaoEncontradoException;
 import org.devforce.catalogoprodutos.mapper.ProdutoMapper;
 import org.devforce.catalogoprodutos.repository.ProdutoRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.Set;
 
 @Service
 public class ProdutoService {
@@ -25,4 +31,33 @@ public class ProdutoService {
         Produto salvo = repository.save(produto);
         return mapper.toResponse(salvo);
     }
+
+    @Transactional(readOnly = true)
+    public ProdutoResponse buscarPorId(Long id) {
+        Produto produto = repository.findById(id)
+                .orElseThrow(() -> new ProdutoNaoEncontradoException(id));
+        return mapper.toResponse(produto);
+    }
+
+    private static final Set<String> CAMPOS_ORDENAVEIS = Set.of("nome", "preco");
+
+    @Transactional(readOnly = true)
+    public Page<ProdutoResponse> listar(String categoria, Pageable pageable) {
+        validarOrdenacao(pageable);
+
+        Page<Produto> pagina = (categoria == null || categoria.isBlank())
+                ? repository.findAll(pageable)
+                : repository.findByCategoriaIgnoreCase(categoria.trim(), pageable);
+
+        return pagina.map(mapper::toResponse);
+    }
+
+    private void validarOrdenacao(Pageable pageable) {
+        pageable.getSort().forEach(ordem -> {
+            if (!CAMPOS_ORDENAVEIS.contains(ordem.getProperty())) {
+                throw new OrdenacaoInvalidaException(ordem.getProperty());
+            }
+        });
+    }
+
 }
