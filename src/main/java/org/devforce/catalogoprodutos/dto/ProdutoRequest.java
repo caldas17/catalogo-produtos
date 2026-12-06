@@ -5,7 +5,7 @@ import jakarta.validation.constraints.*;
 
 import java.math.BigDecimal;
 
-@Schema(description = "Dados de um produto para cadastro")
+@Schema(description = "Dados de um produto para cadastro ou atualização")
 public record ProdutoRequest(
 
         @Schema(description = "Nome do produto", example = "Rog Strix")
