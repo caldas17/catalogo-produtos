@@ -72,4 +72,10 @@ public class ProdutoService {
         return mapper.toResponse(salvo);
     }
 
+    @Transactional
+    public void excluir(Long id) {
+        Produto produto = buscarEntidade(id);
+        repository.delete(produto);
+    }
+
 }
