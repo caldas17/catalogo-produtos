@@ -16,6 +16,7 @@ import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
@@ -104,5 +105,21 @@ public class ProdutoController {
             @PathVariable Long id,
             @Valid @RequestBody ProdutoRequest request) {
         return service.atualizar(id, request);
+    }
+
+    @Operation(summary = "Exclui um produto")
+    @ApiResponses({
+            @ApiResponse(responseCode = "204", description = "Produto excluído"),
+            @ApiResponse(responseCode = "400", description = "Id com formato inválido",
+                    content = @Content(schema = @Schema(implementation = ErroResponse.class))),
+            @ApiResponse(responseCode = "404", description = "Produto não encontrado",
+                    content = @Content(schema = @Schema(implementation = ErroResponse.class)))
+    })
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void excluir(
+            @Parameter(description = "Identificador do produto", example = "1")
+            @PathVariable Long id) {
+        service.excluir(id);
     }
 }
